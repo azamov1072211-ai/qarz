@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brilliant Pardalar</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Brilliant">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a2a3a;
+            margin-bottom: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-left: 4px solid #16a085;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .stat-card h3 {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .stat-card p {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .input-box label {
+            font-size: 11px;
+            color: #555;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        input:focus { border-color: #2c3e50; }
+
+        button.add-btn {
+            grid-column: 1 / -1;
+            padding: 11px;
+            background-color: #16a085;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tools-bar { margin-bottom: 15px; }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        .tab-btn {
+            padding: 8px 14px;
+            border: none;
+            background-color: #e9ecef;
+            color: #495057;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .tab-btn.active {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.3);
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 4px;
+        }
+
+        .table-responsive { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            font-size: 13px;
+        }
+
+        th { background-color: #f8f9fa; color: #555; }
+
+        .action-btns { display: flex; gap: 4px; }
+
+        .btn-action {
+            padding: 5px 9px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            text-decoration: none;
+            font-weight: bold;
+            color: white;
+            border: none;
+            display: inline-block;
+        }
+
+        .btn-sms { background-color: #2980b9; }
+        .btn-call { background-color: #27ae60; }
+        .btn-done { background-color: #f39c12; }
+        .btn-delete { background-color: #e74c3c; }
+
+        .paid-row {
+            background-color: #e8f8f5;
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Brilliant Pardalar</h1>
+    <p class="subtitle">Oflayn qarzlar nazorati va Telegram avto-zaxira</p>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Jami Qarz Summasi</h3>
+            <p id="totalDebtSum">0 so'm</p>
+        </div>
+        <div class="stat-card" style="border-color: #e74c3c;">
+            <h3>Muddati O'tgan Qarzlar</h3>
+            <p id="overdueDebtSum">0 so'm</p>
+        </div>
+        <div class="stat-card" style="border-color: #2980b9;">
+            <h3>Jami Mijozlar</h3>
+            <p id="totalClientsCount">0 ta</p>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="input-box">
+            <label>Mijoz Ismi</label>
+            <input type="text" id="name" placeholder="Ism Familiya">
+        </div>
+        <div class="input-box">
+            <label>Telefon Nomeri</label>
+            <input type="tel" id="phone" placeholder="+998901234567">
+        </div>
+        <div class="input-box">
+            <label>Qarz Summasi (so'm)</label>
+            <input type="number" id="amount" placeholder="Masalan: 500000">
+        </div>
+        <div class="input-box">
+            <label>Xarid Sanasi</label>
+            <input type="date" id="buyDate">
+        </div>
+        <div class="input-box">
+            <label>Qaytarish Sanasi</label>
+            <input type="date" id="dueDate">
+        </div>
+        <button class="add-btn" onclick="addDebtor()">Qarzdorni Qo'shish</button>
+    </div>
+
+    <div class="tools-bar">
+        <input type="text" id="searchInput" onkeyup="renderDebtors()" placeholder="Ism yoki nomer bo'yicha qidirish...">
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('today')" id="tab-today">Bugun <span class="badge" id="count-today">0</span></button>
+        <button class="tab-btn" onclick="switchTab('upcoming')" id="tab-upcoming">Kelgusi <span class="badge" id="count-upcoming">0</span></button>
+        <button class="tab-btn" onclick="switchTab('overdue')" id="tab-overdue">Muddati O'tgan <span class="badge" id="count-overdue">0</span></button>
+        <button class="tab-btn" onclick="switchTab('all')" id="tab-all">Barchasi <span class="badge" id="count-all">0</span></button>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ism</th>
+                    <th>Nomer</th>
+                    <th>Summa</th>
+                    <th>Xarid</th>
+                    <th>Qaytarish</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody id="debtorList"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const BOT_TOKEN = "8957956551:AAEUQQoEFrDfdY91EYSyv8Bb3JzS6HSLlag"; 
+    const CHAT_ID = "6992054468"; 
+
+    let debtors = JSON.parse(localStorage.getItem('brilliant_debtors_v6')) || [];
+    let currentTab = 'today';
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById('buyDate').valueAsDate = new Date();
+        renderDebtors();
+    });
+
+    // Internet bo'lmaganda ham faylni keshga olish kodi (Offline funksiya)
+    if ('serviceWorker' in navigator) {
+        const swCode = `
+            self.addEventListener('install', e => e.waitUntil(caches.open('pwa-cache').then(c => c.addAll(['./']))));
+            self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    }
+
+    function sendToTelegram(text) {
+        if (!navigator.onLine) return; // Internet bo'lmasa qisqartiradi, xatolik bermaydi
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: CHAT_ID, text: text, parse_mode: 'HTML' })
+        }).catch(() => {});
+    }
+
+    function addDebtor() {
+        const name = document.getElementById('name').value;
+        const phone = document.getElementById('phone').value;
+        const amount = document.getElementById('amount').value;
+        const buyDate = document.getElementById('buyDate').value;
+        const dueDate = document.getElementById('dueDate').value;
+
+        if (!name || !phone || !amount || !buyDate || !dueDate) {
+            alert("Barcha maydonlarni to'ldiring!");
+            return;
+        }
+
+        const newDebtor = {
+            id: Date.now(),
+            name: name,
+            phone: phone,
+            amount: parseFloat(amount),
+            buyDate: buyDate,
+            dueDate: dueDate,
+            isPaid: false
+        };
+
+        debtors.push(newDebtor);
+        saveAndRender();
+
+        const tgMessage = `📌 <b>Yangi Qarzdor Qo'shildi!</b>\n\n` +
+                          `👤 <b>Mijoz:</b> ${name}\n` +
+                          `📞 <b>Tel:</b> ${phone}\n` +
+                          `💰 <b>Qarz summasi:</b> ${parseFloat(amount).toLocaleString()} so'm\n` +
+                          `📅 <b>Xarid sanasi:</b> ${buyDate}\n` +
+                          `⏰ <b>Qaytarish sanasi:</b> ${dueDate}\n\n` +
+                          `🏢 <i>Brilliant Pardalar</i>`;
+        
+        sendToTelegram(tgMessage);
+
+        document.getElementById('name').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('amount').value = '';
+        document.getElementById('dueDate').value = '';
+    }
+
+    function togglePaid(id) {
+        const debtor = debtors.find(d => d.id === id);
+        if (debtor) {
+            debtor.isPaid = !debtor.isPaid;
+            saveAndRender();
+
+            if (debtor.isPaid) {
+                const tgMessage = `✅ <b>QARZ TO'LANDI!</b>\n\n` +
+                                  `👤 <b>Mijoz:</b> ${debtor.name}\n` +
+                                  `💰 <b>To'langan summa:</b> ${debtor.amount.toLocaleString()} so'm\n\n` +
+                                  `🏢 <i>Brilliant Pardalar</i>`;
+                sendToTelegram(tgMessage);
+            }
+        }
+    }
+
+    function deleteDebtor(id) {
+        if (confirm("Ushbu ma'lumotni o'chirmoqchimisiz?")) {
+            debtors = debtors.filter(d => d.id !== id);
+            saveAndRender();
+        }
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('brilliant_debtors_v6', JSON.stringify(debtors));
+        renderDebtors();
+    }
+
+    function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`tab-${tab}`).classList.add('active');
+        renderDebtors();
+    }
+
+    function renderDebtors() {
+        const listContainer = document.getElementById('debtorList');
+        const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+        listContainer.innerHTML = '';
+
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        let totalDebt = 0;
+        let overdueDebt = 0;
+
+        debtors.forEach(d => {
+            if (!d.isPaid) {
+                totalDebt += d.amount;
+                if (d.dueDate < todayStr) overdueDebt += d.amount;
+            }
+        });
+
+        document.getElementById('totalDebtSum').innerText = totalDebt.toLocaleString() + " so'm";
+        document.getElementById('overdueDebtSum').innerText = overdueDebt.toLocaleString() + " so'm";
+        document.getElementById('totalClientsCount').innerText = debtors.length + " ta";
+
+        let filtered = debtors.filter(d => 
+            d.name.toLowerCase().includes(searchQuery) || 
+            d.phone.includes(searchQuery)
+        );
+
+        const todayList = filtered.filter(d => d.dueDate === todayStr && !d.isPaid);
+        const upcomingList = filtered.filter(d => d.dueDate > todayStr && !d.isPaid);
+        const overdueList = filtered.filter(d => d.dueDate < todayStr && !d.isPaid);
+
+        document.getElementById('count-today').innerText = todayList.length;
+        document.getElementById('count-upcoming').innerText = upcomingList.length;
+        document.getElementById('count-overdue').innerText = overdueList.length;
+        document.getElementById('count-all').innerText = filtered.length;
+
+        let activeList = [];
+        if (currentTab === 'today') activeList = todayList;
+        if (currentTab === 'upcoming') activeList = upcomingList;
+        if (currentTab === 'overdue') activeList = overdueList;
+        if (currentTab === 'all') activeList = filtered;
+
+        if (activeList.length === 0) {
+            listContainer.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#888;">Ma'lumot topilmadi</td></tr>`;
+            return;
+        }
+
+        activeList.forEach(debtor => {
+            const formattedAmount = debtor.amount.toLocaleString();
+            const rawSmsText = `Assalomu alaykum, hurmatli ${debtor.name}. Siz Brilliant Pardalardan ${debtor.buyDate} kuni parda xarid qilgansiz va ${formattedAmount} so‘m qarzingiz qolgan. Iltimos, qarzdorlikni ${debtor.dueDate} gacha to‘lab berishingizni so‘raymiz.\nBrilliant Pardalar.`;
+            
+            const smsUrl = `sms:${debtor.phone}&body=${encodeURIComponent(rawSmsText)}`;
+            const callUrl = `tel:${debtor.phone}`;
+
+            const tr = document.createElement('tr');
+            if (debtor.isPaid) tr.classList.add('paid-row');
+
+            tr.innerHTML = `
+                <td><strong>${debtor.name}</strong></td>
+                <td>${debtor.phone}</td>
+                <td><strong>${formattedAmount} so'm</strong></td>
+                <td>${debtor.buyDate}</td>
+                <td>${debtor.dueDate}</td>
+                <td>
+                    <div class="action-btns">
+                        <a href="${smsUrl}" class="btn-action btn-sms">SMS</a>
+                        <a href="${callUrl}" class="btn-action btn-call">Tel</a>
+                        <button class="btn-action btn-done" onclick="togglePaid(${debtor.id})">${debtor.isPaid ? 'Qaytarish' : 'To\'landi'}</button>
+                        <button class="btn-action btn-delete" onclick="deleteDebtor(${debtor.id})">X</button>
+                    </div>
+                </td>
+            `;
+            listContainer.appendChild(tr);
+        });
+    }
+</script>
+
+</body>
+</html>
